@@ -1,0 +1,172 @@
+
+<style>
+.metric-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 20px; }
+.metric { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 14px 16px; }
+.metric-label { font-size: 12px; color: var(--color-text-secondary); margin-bottom: 4px; }
+.metric-value { font-size: 22px; font-weight: 500; color: var(--color-text-primary); }
+.metric-sub { font-size: 11px; color: var(--color-text-tertiary); margin-top: 2px; }
+.section-title { font-size: 13px; font-weight: 500; color: var(--color-text-secondary); margin: 20px 0 10px; text-transform: uppercase; letter-spacing: 0.04em; }
+.tool-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.tool-name { font-size: 13px; font-weight: 500; width: 130px; color: var(--color-text-primary); flex-shrink: 0; }
+.bar-wrap { flex: 1; display: flex; gap: 2px; align-items: center; }
+.bar-seg { height: 20px; border-radius: 3px; min-width: 0; transition: width 0.3s; }
+.bar-daily { background: #534AB7; }
+.bar-periodic { background: #AFA9EC; }
+.bar-rarely { background: #D3D1C7; }
+.legend { display: flex; gap: 16px; font-size: 12px; color: var(--color-text-secondary); margin-bottom: 14px; }
+.leg-dot { width: 10px; height: 10px; border-radius: 2px; display: inline-block; margin-right: 4px; }
+.pay-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.pay-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 14px 16px; }
+.pay-tool { font-size: 14px; font-weight: 500; margin-bottom: 8px; color: var(--color-text-primary); }
+.pay-row { display: flex; justify-content: space-between; align-items: center; font-size: 12px; margin-bottom: 4px; }
+.pay-label { color: var(--color-text-secondary); }
+.pay-val { font-weight: 500; color: var(--color-text-primary); }
+.badge { font-size: 11px; padding: 2px 8px; border-radius: 20px; font-weight: 500; }
+.badge-self { background: var(--color-background-danger); color: var(--color-text-danger); }
+.badge-studio { background: var(--color-background-success); color: var(--color-text-success); }
+.badge-free { background: var(--color-background-secondary); color: var(--color-text-secondary); }
+.insight-box { border-left: 3px solid #534AB7; padding: 10px 14px; background: var(--color-background-secondary); border-radius: 0 var(--border-radius-md) var(--border-radius-md) 0; margin-bottom: 10px; font-size: 13px; color: var(--color-text-primary); line-height: 1.6; }
+.insight-title { font-weight: 500; margin-bottom: 3px; }
+.alert-box { border-left: 3px solid #D85A30; padding: 10px 14px; background: var(--color-background-danger); border-radius: 0 var(--border-radius-md) var(--border-radius-md) 0; margin-bottom: 10px; font-size: 13px; color: var(--color-text-danger); line-height: 1.6; }
+.dept-row { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; font-size: 13px; }
+.dept-bar { height: 16px; border-radius: 3px; background: #5DCAA5; }
+</style>
+
+<h2 class="sr-only">AI Tool Usage HR Dashboard — 18 respondents across 5 departments</h2>
+
+<div class="metric-grid">
+  <div class="metric">
+    <div class="metric-label">Total respondents</div>
+    <div class="metric-value">18</div>
+    <div class="metric-sub">Studio-wide survey</div>
+  </div>
+  <div class="metric">
+    <div class="metric-label">Tools tracked</div>
+    <div class="metric-value">15</div>
+    <div class="metric-sub">AI platforms & services</div>
+  </div>
+  <div class="metric">
+    <div class="metric-label">Self-paying on ChatGPT</div>
+    <div class="metric-value">10</div>
+    <div class="metric-sub">Out-of-pocket ~$200–240/mo</div>
+  </div>
+  <div class="metric">
+    <div class="metric-label">Self-paying on Claude</div>
+    <div class="metric-value">7</div>
+    <div class="metric-sub">Out-of-pocket ~$120–168/mo</div>
+  </div>
+</div>
+
+<div class="section-title">Tool usage by frequency (18 people)</div>
+<div class="legend">
+  <span><span class="leg-dot" style="background:#534AB7"></span>Daily (core tool)</span>
+  <span><span class="leg-dot" style="background:#AFA9EC"></span>Periodic (few times/week)</span>
+  <span><span class="leg-dot" style="background:#D3D1C7"></span>Rarely (monthly/per project)</span>
+</div>
+
+<div id="chart-container" style="position:relative;width:100%;height:380px;">
+  <canvas id="usageChart" role="img" aria-label="Stacked bar chart showing AI tool usage frequency across 18 studio members. ChatGPT leads with 16 daily users, followed by Claude with 7 daily users.">ChatGPT: 16 daily, 1 periodic. Claude: 7 daily, 6 periodic. Gemini: 3 daily, 6 periodic. Figma AI: 4 daily, 3 periodic. Adobe Firefly: 2 daily, 4 periodic.</canvas>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const tools = ['ChatGPT','Claude','Gemini','Figma AI','Adobe Firefly','Google AI Studio','Midjourney','Google Flow','Copilot','Krea','Runway/Luma/Pika','Cursor','Stitch','Suno/Udio','Stable Diffusion'];
+const daily =    [16,7,3,4,2,4,0,4,4,1,1,0,0,0,0];
+const periodic = [1,6,6,3,4,1,4,1,0,2,1,1,0,0,0];
+const rarely =   [0,1,5,4,4,2,7,1,1,6,2,1,4,3,1];
+
+new Chart(document.getElementById('usageChart'), {
+  type: 'bar',
+  data: {
+    labels: tools,
+    datasets: [
+      { label: 'Daily', data: daily, backgroundColor: '#534AB7', borderRadius: 3 },
+      { label: 'Periodic', data: periodic, backgroundColor: '#AFA9EC', borderRadius: 3 },
+      { label: 'Rarely', data: rarely, backgroundColor: '#D3D1C7', borderRadius: 3 },
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { stacked: true, ticks: { font: { size: 11 }, maxRotation: 40 } },
+      y: { stacked: true, max: 18, ticks: { stepSize: 3 }, title: { display: true, text: 'People', font: { size: 11 } } }
+    }
+  }
+});
+</script>
+
+<div class="section-title">Payment breakdown — who's covering the cost?</div>
+<div class="pay-grid">
+  <div class="pay-card">
+    <div class="pay-tool">ChatGPT</div>
+    <div class="pay-row"><span class="pay-label">Self-paying</span><span class="badge badge-self">10 people</span></div>
+    <div class="pay-row"><span class="pay-label">Free tier</span><span class="pay-val">4 people</span></div>
+    <div class="pay-row"><span class="pay-label">Typical cost</span><span class="pay-val">~$20 USD/mo</span></div>
+    <div class="pay-row"><span class="pay-label">Estimated team spend</span><span class="pay-val">~$200/mo</span></div>
+  </div>
+  <div class="pay-card">
+    <div class="pay-tool">Claude</div>
+    <div class="pay-row"><span class="pay-label">Self-paying</span><span class="badge badge-self">7 people</span></div>
+    <div class="pay-row"><span class="pay-label">Free tier</span><span class="pay-val">6 people</span></div>
+    <div class="pay-row"><span class="pay-label">Studio account</span><span class="badge badge-studio">1 person</span></div>
+    <div class="pay-row"><span class="pay-label">Typical cost</span><span class="pay-val">$15–24 USD/mo</span></div>
+    <div class="pay-row"><span class="pay-label">Estimated team spend</span><span class="pay-val">~$120–168/mo</span></div>
+  </div>
+  <div class="pay-card">
+    <div class="pay-tool">Midjourney</div>
+    <div class="pay-row"><span class="pay-label">Studio account</span><span class="badge badge-studio">10 people</span></div>
+    <div class="pay-row"><span class="pay-label">Free tier</span><span class="pay-val">1 person</span></div>
+    <div class="pay-row"><span class="pay-label">Cost to studio</span><span class="pay-val">Already covered</span></div>
+  </div>
+  <div class="pay-card">
+    <div class="pay-tool">Figma AI</div>
+    <div class="pay-row"><span class="pay-label">Studio account</span><span class="badge badge-studio">8 people</span></div>
+    <div class="pay-row"><span class="pay-label">Free tier</span><span class="pay-val">2 people</span></div>
+    <div class="pay-row"><span class="pay-label">Self-paying</span><span class="badge badge-self">1 person</span></div>
+  </div>
+  <div class="pay-card">
+    <div class="pay-tool">Copilot</div>
+    <div class="pay-row"><span class="pay-label">Self-paying</span><span class="badge badge-self">4 people</span></div>
+    <div class="pay-row"><span class="pay-label">Typical cost</span><span class="pay-val">$11–40+/mo</span></div>
+    <div class="pay-row"><span class="pay-label">Note</span><span class="pay-val" style="font-size:11px">1 bundled w/ laptop</span></div>
+  </div>
+  <div class="pay-card">
+    <div class="pay-tool">Google AI Studio</div>
+    <div class="pay-row"><span class="pay-label">Self-paying</span><span class="badge badge-self">4 people</span></div>
+    <div class="pay-row"><span class="pay-label">Free tier</span><span class="pay-val">3 people</span></div>
+    <div class="pay-row"><span class="pay-label">Note</span><span class="pay-val" style="font-size:11px">Token-based billing</span></div>
+  </div>
+</div>
+
+<div class="section-title">Team composition</div>
+<div style="margin-bottom:16px">
+  <div class="dept-row"><span style="width:280px;color:var(--color-text-secondary);font-size:13px">Design & Brand (UI/UX, Graphic, Visuals)</span><div class="dept-bar" style="width:160px"></div><span style="font-size:13px;margin-left:8px;color:var(--color-text-primary)">8</span></div>
+  <div class="dept-row"><span style="width:280px;color:var(--color-text-secondary);font-size:13px">Management & Operations</span><div class="dept-bar" style="width:80px"></div><span style="font-size:13px;margin-left:8px;color:var(--color-text-primary)">4</span></div>
+  <div class="dept-row"><span style="width:280px;color:var(--color-text-secondary);font-size:13px">Development</span><div class="dept-bar" style="width:60px"></div><span style="font-size:13px;margin-left:8px;color:var(--color-text-primary)">3</span></div>
+  <div class="dept-row"><span style="width:280px;color:var(--color-text-secondary);font-size:13px">Motion & 3D</span><div class="dept-bar" style="width:40px"></div><span style="font-size:13px;margin-left:8px;color:var(--color-text-primary)">2</span></div>
+  <div class="dept-row"><span style="width:280px;color:var(--color-text-secondary);font-size:13px">Leadership (CD, TD)</span><div class="dept-bar" style="width:20px"></div><span style="font-size:13px;margin-left:8px;color:var(--color-text-primary)">1</span></div>
+</div>
+
+<div class="section-title">Key insights & recommendations</div>
+<div class="alert-box">
+  <div class="insight-title">⚠ High out-of-pocket spend — reimburse or centralize</div>
+  10 people are self-paying for ChatGPT (~$200/mo) and 7 for Claude (~$120–168/mo). That's ~$320–370/month the team is absorbing personally. A studio team plan for both tools would cost less and eliminate the friction.
+</div>
+<div class="insight-box">
+  <div class="insight-title">ChatGPT is the backbone — 16/18 use it daily</div>
+  Near-universal daily adoption makes this a mission-critical tool, not a "nice to have." Only 1 person doesn't use it at all. Studio should own the subscription.
+</div>
+<div class="insight-box">
+  <div class="insight-title">Claude is the strong #2 — rising cross-team</div>
+  7 daily + 6 periodic users across Design, Dev, and Management shows Claude has broad utility beyond coding. 6 are on the free tier, meaning potential is uncapped if paid plans are provided.
+</div>
+<div class="insight-box">
+  <div class="insight-title">Midjourney & Figma AI already centralized — good model to follow</div>
+  10 people access Midjourney via studio account, 8 for Figma AI. This is working. Apply the same model to ChatGPT and Claude.
+</div>
+<div class="insight-box">
+  <div class="insight-title">Copilot spend is inconsistent and likely under-tracked</div>
+  4 people self-paying, costs ranging from $11 to $40+/mo, one bundled with hardware. Needs a clear policy — either centralize or define reimbursement rules.
+</div>
